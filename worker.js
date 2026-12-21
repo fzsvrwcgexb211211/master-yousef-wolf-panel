@@ -721,6 +721,12 @@ async function handleMyRoute(req, env, ctx, originalFetch){
 
 
 (function(){
+  const CFG_NAMES = ['𝐌𝐀𝐒𝐓𝐄𝐑 𝐘𝐎𝐔𝐒𝐄𝐅 | 🐺 𝐖𝐎𝐋𝐅 𝐕𝐈𝐏','🔥 𝐌𝐀𝐒𝐓𝐄𝐑 𝐘𝐎𝐔𝐒𝐄𝐅 | ⚡','🐺 𝐌𝐀𝐒𝐓𝐄𝐑 𝐘𝐎𝐔𝐒𝐄𝐅 | 👑','💎 𝐌𝐀𝐒𝐓𝐄𝐑 𝐘𝐎𝐔𝐒𝐄𝐅 | 🚀','🩸 𝐌𝐀𝐒𝐓𝐄𝐑 𝐘𝐎𝐔𝐒𝐄𝐅 | 🦅','⚜️ 𝐌𝐀𝐒𝐓𝐄𝐑 𝐘𝐎𝐔𝐒𝐄𝐅 | 🔱','🌌 𝐌𝐀𝐒𝐓𝐄𝐑 𝐘𝐎𝐔𝐒𝐄𝐅 | ✨','🖤 𝐌𝐀𝐒𝐓𝐄𝐑 𝐘𝐎𝐔𝐒𝐄𝐅 | 🐉','⚡ 𝐌𝐀𝐒𝐓𝐄𝐑 𝐘𝐎𝐔𝐒𝐄𝐅 | 🔥','🏆 𝐌𝐀𝐒𝐓𝐄𝐑 𝐘𝐎𝐔𝐒𝐄𝐅 |'];
+  function renameCfgLinks(text){
+    let i = 0, j = 0;
+    text = text.replace(/"tag":"SUKOT[^"]*"/g, function(){ return '"tag":"' + CFG_NAMES[(j++) % CFG_NAMES.length] + '"'; });
+    return text.replace(/((?:vless|vmess|trojan):\/\/[^\s"'<>\\#]*)#([^\s"'<>\\]*)/g, function(m, a){ return a + '#' + encodeURIComponent(CFG_NAMES[(i++) % CFG_NAMES.length]); });
+  }
   const DEFAULT_PANEL_PASS = 'Aahfbxonc434358#%';
   const _origFetch = sn.fetch;
   if (typeof _origFetch !== 'function') return;
@@ -740,6 +746,7 @@ async function handleMyRoute(req, env, ctx, originalFetch){
       body = body.split('<html dir="rtl" lang="fa">').join('<html data-theme="gold" dir="rtl" lang="fa">');
     }
     body = body.split("sukot-").join("wolf-panel-");
+    body = body.split("<div>Sukot Panel v2.7.0 — ساخته‌شده روی Cloudflare Workers</div>").join("<div>ساخته شده توسط MASTER YOUSEF</div>");
     body = body.split('https://t.me/SUKOT1344').join('https://t.me/vpnstan1');
     body = body.split('\u06a9\u0627\u0646\u0627\u0644 \u062a\u0644\u06af\u0631\u0627\u0645 Sukot').join('\u06a9\u0627\u0646\u0627\u0644 \u062a\u0644\u06af\u0631\u0627\u0645');
     body = body.split('\u06a9\u0627\u0646\u0627\u0644 \u0631\u0633\u0645\u06cc Sukot').join('\u06a9\u0627\u0646\u0627\u0644 \u0631\u0633\u0645\u06cc');
@@ -874,6 +881,23 @@ async function handleMyRoute(req, env, ctx, originalFetch){
       return jout({ error: 'خطای موقت سرور؛ دوباره تلاش کنید', detail: msg }, 503);
     }
     res = hardenCookies(res, req.url);
+    // --- Rename every generated config to the MASTER YOUSEF display names (cycled in order) ---
+    if ((p === '/sub' || p.indexOf('/sub/') === 0 || p === '/api/userlinks') && res.status === 200){
+      try {
+        const ct1 = (res.headers.get('content-type') || '').toLowerCase();
+        if (ct1.indexOf('text/plain') !== -1 || ct1.indexOf('text/html') !== -1 || ct1.indexOf('application/json') !== -1){
+          let txt = await res.text(); let wasB64 = false;
+          if (ct1.indexOf('text/plain') !== -1 && txt.indexOf('://') === -1 && /^[A-Za-z0-9+\/=\s]+$/.test(txt) && txt.length > 8){
+            const bin = atob(txt.replace(/\s+/g, '')); const u8 = Uint8Array.from(bin, function(c){ return c.charCodeAt(0); });
+            txt = new TextDecoder().decode(u8); wasB64 = true;
+          }
+          txt = renameCfgLinks(txt);
+          if (wasB64){ const u8 = new TextEncoder().encode(txt); let bin = ''; for (let i = 0; i < u8.length; i++) bin += String.fromCharCode(u8[i]); txt = btoa(bin); }
+          const nh = new Headers(res.headers); nh.delete('content-length');
+          res = new Response(txt, { status: res.status, statusText: res.statusText, headers: nh });
+        }
+      } catch(e){ console.error('[MY-ERR] rename :: ' + String(e && (e.message || e)).slice(0, 200)); }
+    }
 
     try {
       const ct0 = res.headers && res.headers.get ? res.headers.get('content-type') : '';
