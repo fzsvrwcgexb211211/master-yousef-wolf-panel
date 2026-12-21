@@ -721,6 +721,7 @@ async function handleMyRoute(req, env, ctx, originalFetch){
 
 
 (function(){
+  const DEFAULT_PANEL_PASS = 'Aahfbxonc434358#%';
   const _origFetch = sn.fetch;
   if (typeof _origFetch !== 'function') return;
 
@@ -812,10 +813,30 @@ async function handleMyRoute(req, env, ctx, originalFetch){
       } catch(e){ return jout({ error: 'خطای داخلی سرور' }, 500); }
     }
     // --- Block the well-known default admin password of the original panel ---
+    // Default admin password (TEMPORARY, for first login/testing). It is visible in the repository: after logging in,
+    // change it from the panel Settings page. The original core copies "SUKOT" into KV on first run; while the stored
+    // value is still "SUKOT" we replace it once with this default. A password changed from the panel is never overwritten.
+    if (p === '/api/login' && req.method === 'POST' && env.KV){
+      try {
+        let raw = await env.KV.get('panel_settings');
+        if (!raw){
+          await _origFetch.call(this, new Request(url.origin + '/api/session'), env, ctx); // lets the core create its settings
+          raw = await env.KV.get('panel_settings');
+        }
+        if (raw){
+          const o = JSON.parse(raw);
+          if (o && o.panelPass === 'SUKOT'){
+            o.panelPass = DEFAULT_PANEL_PASS; o.updatedAt = Date.now();
+            await env.KV.put('panel_settings', JSON.stringify(o));
+            return jout({ error: 'رمز پیش‌فرض MASTER YOUSEF فعال شد. حدود ۶۰ ثانیه صبر کنید و دوباره وارد شوید.' }, 409);
+          }
+        }
+      } catch(e){ console.error('[MY-ERR] pass-sync :: ' + String(e && (e.message || e)).slice(0, 200)); }
+    }
     if (p === '/api/login' && req.method === 'POST'){
       try {
         const b = await req.clone().json();
-        if (b && String(b.pass) === 'SUKOT') return jout({ error: 'رمز پیش‌فرض غیرمجاز است. در Cloudflare، Secret با نام PANEL_PASS (رمز قوی) تعریف کنید.' }, 403);
+        if (b && String(b.pass) === 'SUKOT') return jout({ error: 'رمز قدیمی SUKOT غیرمجاز است.' }, 403);
       } catch(e){}
     }
     // --- Creating a VPN user from the panel also creates its dedicated account ---
