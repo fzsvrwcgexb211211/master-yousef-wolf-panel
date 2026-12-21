@@ -1,0 +1,21 @@
+{
+  "name": "master-yousef-wolf-panel",
+  "version": "1.0.0",
+  "description": "MASTER YOUSEF WOLF PANEL — Cloudflare Workers VPN panel with per-user accounts",
+  "type": "module",
+  "main": "src/worker.js",
+  "scripts": {
+    "dev": "bash scripts/dev.sh",
+    "deploy": "wrangler deploy",
+    "test": "node test/run.mjs",
+    "check": "wrangler deploy --dry-run --outdir dist"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "wrangler": "^4.176.0"
+  },
+  "dependencies": {
+    "qrcode-generator": "^2.0.4"
+  },
+  "private": true
+}
