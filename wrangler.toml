@@ -1,6 +1,6 @@
 # MASTER YOUSEF WOLF PANEL — Cloudflare Worker configuration
 name = "master-yousef-wolf-panel"
-main = "src/worker.js"
+main = "worker.js"
 compatibility_date = "2025-01-01"
 
 # Keep variables/secrets that you set in the Cloudflare dashboard when deploying from this file.

@@ -6,7 +6,7 @@
 //   sess:<sha256>   -> { aid, csrf, iat, exp }   (TTL)
 //   rl:<sha256>     -> { n, until }              (TTL, login throttling)
 import qrcode from 'qrcode-generator';
-import { loginPageHTML, adminPageHTML } from './ui/pages.js';
+import { loginPageHTML, adminPageHTML } from './pages.js';
 
 const enc = new TextEncoder();
 const JSON_H = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' };
