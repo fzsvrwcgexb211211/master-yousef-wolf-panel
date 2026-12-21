@@ -6,6 +6,10 @@ compatibility_date = "2025-01-01"
 # Keep variables/secrets that you set in the Cloudflare dashboard when deploying from this file.
 keep_vars = true
 
+# Persist Worker logs (Cloudflare dashboard -> Worker -> Logs) so runtime errors can be read later.
+[observability]
+enabled = true
+
 # KV binding name "KV" is what the panel code reads (env.KV). No namespace id is committed here:
 # wrangler (>= 4.45) creates/links the namespace automatically on first deploy.
 # To use an existing namespace instead, add:  id = "<your-namespace-id>"

@@ -820,7 +820,8 @@ async function handleMyRoute(req, env, ctx, originalFetch){
     }
     // --- Creating a VPN user from the panel also creates its dedicated account ---
     if (p === '/api/users' && req.method === 'POST'){
-      const r0 = await _origFetch.call(this, req, env, ctx);
+      let r0;
+      try { r0 = await _origFetch.call(this, req, env, ctx); } catch (e) { console.error('[MY-ERR] POST /api/users :: ' + String(e && (e.message || e)).slice(0, 300)); return jout({ error: 'خطای موقت سرور؛ دوباره تلاش کنید' }, 503); }
       try {
         if (r0.status === 200){
           const j = await r0.clone().json();
@@ -840,7 +841,17 @@ async function handleMyRoute(req, env, ctx, originalFetch){
       }
     } catch(e){ /* fall through */ }
 
-    let res = await _origFetch.call(this, req, env, ctx);
+    let res;
+    try {
+      res = await _origFetch.call(this, req, env, ctx);
+    } catch (e) {
+      // Safety net: never surface Cloudflare error 1101; log the real cause (see Workers Logs) and degrade gracefully.
+      const msg = String(e && (e.message || e)).slice(0, 300);
+      console.error('[MY-ERR] ' + req.method + ' ' + p + ' :: ' + msg + ' :: ' + String(e && e.stack || '').split('\n').slice(0, 4).join(' | '));
+      const wantsHtml = req.method === 'GET' && (req.headers.get('accept') || '').indexOf('text/html') !== -1;
+      if (wantsHtml) return new Response('<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MASTER YOUSEF</title><body style="background:#070505;color:#f5ecd6;font-family:Tahoma,sans-serif;text-align:center;padding:60px 16px"><h2 style="color:#f0d060">خطای موقت سرور</h2><p>چند ثانیه بعد صفحه را دوباره باز کنید.</p><p style="color:#b8a47a;direction:ltr;font-size:12px">' + msg.replace(/[<>&]/g, '') + '</p></body></html>', { status: 503, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'retry-after': '5' } });
+      return jout({ error: 'خطای موقت سرور؛ دوباره تلاش کنید', detail: msg }, 503);
+    }
     res = hardenCookies(res, req.url);
 
     try {
