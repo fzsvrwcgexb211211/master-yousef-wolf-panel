@@ -809,7 +809,7 @@ async function handleMyRoute(req, env, ctx, originalFetch){
     } catch(e){ return res; }
   }
 
-  sn.fetch = async function(req, env, ctx){
+  const _inner = async function(req, env, ctx){
     const url = new URL(req.url);
     const p = url.pathname;
     // --- MASTER YOUSEF account system (/account, /_my/accounts, /_my/api/account*) ---
@@ -920,6 +920,19 @@ async function handleMyRoute(req, env, ctx, originalFetch){
       }
     } catch(e){ /* fall through */ }
     return res;
+  };
+  // Outermost safety net: ANY exception (even outside the core) becomes a readable 503 instead of Cloudflare error 1101.
+  sn.fetch = async function(req, env, ctx){
+    try {
+      return await _inner.call(this, req, env, ctx);
+    } catch (e) {
+      const msg = String(e && (e.message || e)).slice(0, 300);
+      try { console.error('[MY-ERR-OUTER] ' + (req && req.method) + ' ' + (req && req.url) + ' :: ' + msg + ' :: ' + String(e && e.stack || '').split('\n').slice(0, 4).join(' | ')); } catch (_) {}
+      let html = false;
+      try { html = req.method === 'GET' && (req.headers.get('accept') || '').indexOf('text/html') !== -1; } catch (_) {}
+      if (html) return new Response('<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MASTER YOUSEF</title><body style="background:#070505;color:#f5ecd6;font-family:Tahoma,sans-serif;text-align:center;padding:60px 16px"><h2 style="color:#f0d060">خطای موقت سرور</h2><p>چند ثانیه بعد صفحه را دوباره باز کنید.</p><p style="color:#b8a47a;direction:ltr;font-size:13px">' + msg.replace(/[<>&]/g, '') + '</p></body></html>', { status: 503, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'retry-after': '5' } });
+      return new Response(JSON.stringify({ error: 'خطای موقت سرور؛ دوباره تلاش کنید', detail: msg }), { status: 503, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+    }
   };
 })();
 export{sn as default};
