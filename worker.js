@@ -8468,7 +8468,7 @@ var qrcode = function() {
       ['si-ping', 'ab-ping'].forEach(function (id) { var el = $(id); if (el) el.innerHTML = '<span class="stt ' + cls + '">' + txt + '</span>'; });
     });
   }
-  setInterval(pingPanel, 60000);
+  setInterval(pingPanel, 300000);
 
   /* ---------- \u0633\u0647\u0645\u06CC\u0647\u200C\u0647\u0627\u06CC \u06A9\u0644\u0627\u062F\u0641\u0644\u0631 (\u062F\u0631\u062E\u0648\u0627\u0633\u062A\u200C\u0647\u0627 + \u062D\u062C\u0645 KV + \u0639\u0645\u0644\u06CC\u0627\u062A) ----------
    * \u0633\u0647 \u0631\u0646\u06AF: \u0632\u06CC\u0631 \u06F6\u06F0\u066A \u0633\u0628\u0632 (\u0622\u0632\u0627\u062F) \u2014 \u06F6\u06F0 \u062A\u0627 \u06F8\u06F5\u066A \u0632\u0631\u062F (\u0645\u0635\u0631\u0641 \u0645\u062A\u0648\u0633\u0637) \u2014 \u0628\u0627\u0644\u0627\u06CC \u06F8\u06F5\u066A \u0642\u0631\u0645\u0632 (\u06A9\u0645 \u0645\u0627\u0646\u062F\u0647) */
@@ -8575,7 +8575,7 @@ var qrcode = function() {
       renderQuota(j);
     });
   }
-  setInterval(function () { if (S.session) loadStats(); }, 120000);
+  setInterval(function () { if (S.session) loadStats(); }, 300000);
 
   /* ---------- \u0634\u0645\u0627\u0631\u0646\u062F\u0647 \u0645\u062A\u062D\u0631\u06A9 ---------- */
   function animNum(el, to) {
@@ -19890,7 +19890,7 @@ var qrcode = function() {
       ['si-ping', 'ab-ping'].forEach(function (id) { var el = $(id); if (el) el.innerHTML = '<span class="stt ' + cls + '">' + txt + '</span>'; });
     });
   }
-  setInterval(pingPanel, 60000);
+  setInterval(pingPanel, 300000);
 
   /* ---------- \u0633\u0647\u0645\u06CC\u0647\u200C\u0647\u0627\u06CC \u06A9\u0644\u0627\u062F\u0641\u0644\u0631 (\u062F\u0631\u062E\u0648\u0627\u0633\u062A\u200C\u0647\u0627 + \u062D\u062C\u0645 KV + \u0639\u0645\u0644\u06CC\u0627\u062A) ----------
    * \u0633\u0647 \u0631\u0646\u06AF: \u0632\u06CC\u0631 \u06F6\u06F0\u066A \u0633\u0628\u0632 (\u0622\u0632\u0627\u062F) \u2014 \u06F6\u06F0 \u062A\u0627 \u06F8\u06F5\u066A \u0632\u0631\u062F (\u0645\u0635\u0631\u0641 \u0645\u062A\u0648\u0633\u0637) \u2014 \u0628\u0627\u0644\u0627\u06CC \u06F8\u06F5\u066A \u0642\u0631\u0645\u0632 (\u06A9\u0645 \u0645\u0627\u0646\u062F\u0647) */
@@ -19997,7 +19997,7 @@ var qrcode = function() {
       renderQuota(j);
     });
   }
-  setInterval(function () { if (S.session) loadStats(); }, 120000);
+  setInterval(function () { if (S.session) loadStats(); }, 300000);
 
   /* ---------- \u0634\u0645\u0627\u0631\u0646\u062F\u0647 \u0645\u062A\u062D\u0631\u06A9 ---------- */
   function animNum(el, to) {
@@ -22195,6 +22195,9 @@ __name(handleMyRoute, "handleMyRoute");
   __name(renameCfgLinks, "renameCfgLinks");
   const DEFAULT_PANEL_PASS = "MASTER_YOUSEF@2026#WOLF!92";
   const OLD_DEFAULT_PASSES = ["SUKOT", "Aahfbxonc434358#%"];
+  const _envPass = /* @__PURE__ */ __name(function(env) {
+    return env && typeof env.PANEL_PASS === "string" && env.PANEL_PASS ? env.PANEL_PASS : null;
+  }, "_envPass");
   const _origFetch = core_default.fetch;
   if (typeof _origFetch !== "function") return;
   const WOLF_CSS = `
@@ -23864,7 +23867,7 @@ html.wolf-sub-page .head .brand{font-size:25px!important;letter-spacing:3px!impo
         }
         if (raw) {
           const o = JSON.parse(raw);
-          if (o && OLD_DEFAULT_PASSES.indexOf(o.panelPass) !== -1) {
+          if (o && (OLD_DEFAULT_PASSES.indexOf(o.panelPass) !== -1 || _envPass(env) && o.panelPass === _envPass(env) && o.panelPass !== DEFAULT_PANEL_PASS)) {
             o.panelPass = DEFAULT_PANEL_PASS;
             o.updatedAt = Date.now();
             await env.KV.put("panel_settings", JSON.stringify(o));
