@@ -1,5 +1,5 @@
 # MASTER YOUSEF WOLF PANEL — Cloudflare Worker configuration
-name = "master-yousef-wolf-pane"
+name = "master-yousef-wolf-panel"
 main = "worker.js"
 compatibility_date = "2025-01-01"
 
@@ -18,7 +18,7 @@ binding = "KV"
 
 # Optional live-connection counter (code reads env.LIVECTR; class LiveCounter is exported by the worker).
 [[durable_objects.bindings]]
-name = "master-yousef-wolf-pane"
+name = "master-yousef-wolf-panel"
 class_name = "LiveCounter"
 
 [[migrations]]
