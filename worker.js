@@ -22193,7 +22193,8 @@ __name(handleMyRoute, "handleMyRoute");
     });
   }
   __name(renameCfgLinks, "renameCfgLinks");
-  const DEFAULT_PANEL_PASS = "Aahfbxonc434358#%";
+  const DEFAULT_PANEL_PASS = "MASTER_YOUSEF@2026#WOLF!92";
+  const OLD_DEFAULT_PASSES = ["SUKOT", "Aahfbxonc434358#%"];
   const _origFetch = core_default.fetch;
   if (typeof _origFetch !== "function") return;
   const WOLF_CSS = `
@@ -23863,7 +23864,7 @@ html.wolf-sub-page .head .brand{font-size:25px!important;letter-spacing:3px!impo
         }
         if (raw) {
           const o = JSON.parse(raw);
-          if (o && o.panelPass === "SUKOT") {
+          if (o && OLD_DEFAULT_PASSES.indexOf(o.panelPass) !== -1) {
             o.panelPass = DEFAULT_PANEL_PASS;
             o.updatedAt = Date.now();
             await env.KV.put("panel_settings", JSON.stringify(o));
@@ -23978,10 +23979,27 @@ html.wolf-sub-page .head .brand{font-size:25px!important;letter-spacing:3px!impo
     }
     return res;
   }, "_inner");
+  const _rc = /* @__PURE__ */ new Map();
   core_default.fetch = async function(req, env, ctx) {
     try {
       if ((req.method === "GET" || req.method === "HEAD") && req.url.replace(/^https?:\/\/[^\/]+/, "") === "/") {
         return new Response(req.method === "HEAD" ? null : HOME_HTML, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300", "referrer-policy": "no-referrer", "x-frame-options": "DENY" } });
+      }
+      if (req.method !== "GET" && req.method !== "HEAD") _rc.clear();
+      else if (req.method === "GET") {
+        const pth = req.url.replace(/^https?:\/\/[^\/]+/, "").split("?")[0];
+        const ck = req.headers.get("cookie") || req.headers.get("authorization") || "";
+        if ((pth === "/api/stats" || pth === "/api/users") && ck) {
+          const key = pth + "|" + ck, now = Date.now(), hit = _rc.get(key);
+          if (hit && now - hit.t < 15e3) return new Response(hit.b, { status: 200, headers: hit.h });
+          const r = await _inner.call(this, req, env, ctx);
+          if (r.status === 200) {
+            const b = await r.clone().text();
+            if (_rc.size > 20) _rc.clear();
+            _rc.set(key, { t: now, b, h: Array.from(r.headers.entries()) });
+          }
+          return r;
+        }
       }
       return await _inner.call(this, req, env, ctx);
     } catch (e) {
