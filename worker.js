@@ -2283,7 +2283,6 @@ var init_accounts = __esm({
 });
 
 // core.js
-import { connect as Wa } from "cloudflare:sockets";
 function Yt(_0x539c7a) {
   let _0xb67bc7 = String(_0x539c7a || "").trim().toLowerCase();
   if (fr[_0xb67bc7]) {
@@ -7019,9 +7018,12 @@ function sr() {
   ur ||= Xa();
   return ur;
 }
-var N, It, fr, mt, kt, he, gr, be, z, Zt, te, ft, hr, yr, wr, Bt, Lt, Vt, Q, _e, Ct, jt, Lr, qr, Ar, Er, Pr, zr, it, ae, wt, Ir, Nr, Or, Se, Ur, L, Me, ue, dr, Za, pr, Et, Ja, tn, xt, Le, ot, gt, qe, Kt, Ft, fe, ia, Ee, $t, en, ze, G, Ie, fa, yt, ge, et, Rt, ga, an, Ne, Oe, Gt, va, xa, Ve, Sa, Ma, Ta, O, Xt, X, V, A, Xe, ut, Wt, __BASE, $a, ur, _0x34845a, sn, core_default;
+var Wa, N, It, fr, mt, kt, he, gr, be, z, Zt, te, ft, hr, yr, wr, Bt, Lt, Vt, Q, _e, Ct, jt, Lr, qr, Ar, Er, Pr, zr, it, ae, wt, Ir, Nr, Or, Se, Ur, L, Me, ue, dr, Za, pr, Et, Ja, tn, xt, Le, ot, gt, qe, Kt, Ft, fe, ia, Ee, $t, en, ze, G, Ie, fa, yt, ge, et, Rt, ga, an, Ne, Oe, Gt, va, xa, Ve, Sa, Ma, Ta, O, Xt, X, V, A, Xe, ut, Wt, __BASE, $a, ur, _0x34845a, sn, core_default;
 var init_core = __esm({
   "core.js"() {
+    Wa = /* @__PURE__ */ __name(function() {
+      return globalThis.__myConnect.apply(null, arguments);
+    }, "Wa");
     N = "2.7.0";
     It = "MASTER YOUSEF";
     fr = {
@@ -21439,7 +21441,6 @@ __export(main_exports, {
   LiveCounter: () => LiveCounter,
   default: () => core_default
 });
-import { connect as Wa2 } from "cloudflare:sockets";
 function jout(obj, status) {
   return new Response(JSON.stringify(obj), { status: status || 200, headers: JSON_HEADERS });
 }
@@ -24211,7 +24212,10 @@ var _p = null;
 var _errAt = 0;
 function load() {
   if (_m) return Promise.resolve(_m);
-  if (!_p) _p = Promise.resolve().then(() => (init_main(), main_exports)).then(function(m) {
+  if (!_p) _p = import("cloudflare:sockets").then(function(s) {
+    globalThis.__myConnect = s.connect;
+    return Promise.resolve().then(() => (init_main(), main_exports));
+  }).then(function(m) {
     _m = m;
     return m;
   }, function(e) {
@@ -24243,7 +24247,7 @@ var worker_default = {
   async fetch(req, env, ctx) {
     try {
       const path = req.url.replace(/^https?:\/\/[^\/]+/, "");
-      if (path === "/__probe") return page2("ENTRY OK v4", "<p>" + (env && env.KV ? "KV: OK" : "KV: no") + "</p>", 200);
+      if (path === "/__probe") return page2("ENTRY OK v5", "<p>" + (env && env.KV ? "KV: OK" : "KV: no") + "</p>", 200);
       if ((req.method === "GET" || req.method === "HEAD") && path === "/") {
         const { HOME_HTML: HOME_HTML2 } = await Promise.resolve().then(() => (init_home(), home_exports));
         return new Response(req.method === "HEAD" ? null : HOME_HTML2, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300", "referrer-policy": "no-referrer", "x-frame-options": "DENY" } });
