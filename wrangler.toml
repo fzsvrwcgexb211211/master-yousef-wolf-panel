@@ -1,31 +1,3 @@
-# MASTER YOUSEF WOLF PANEL — Cloudflare Worker configuration
 name = "master-yousef-wolf-panel"
 main = "worker.js"
 compatibility_date = "2025-01-01"
-
-# Keep variables/secrets that you set in the Cloudflare dashboard when deploying from this file.
-keep_vars = true
-
-# Persist Worker logs (Cloudflare dashboard -> Worker -> Logs) so runtime errors can be read later.
-[observability]
-enabled = true
-
-# KV binding name "KV" is what the panel code reads (env.KV). No namespace id is committed here:
-# wrangler (>= 4.45) creates/links the namespace automatically on first deploy.
-# To use an existing namespace instead, add:  id = "<your-namespace-id>"
-[[kv_namespaces]]
-binding = "KV"
-
-# Optional live-connection counter (code reads env.LIVECTR; class LiveCounter is exported by the worker).
-[[durable_objects.bindings]]
-name = "master-yousef-wolf-panel"
-class_name = "LiveCounter"
-
-[[migrations]]
-tag = "v1"
-new_sqlite_classes = ["LiveCounter"]
-
-# ---- Variables / secrets (set them in Cloudflare, NOT in this file) ----
-# Secrets (wrangler secret put <NAME>):   PANEL_PASS  TG_BOT_TOKEN  GEMINI_API_KEY
-# Plain vars (dashboard or [vars]):       PUBLIC_URL  TG_ADMIN_ID  GEMINI_MODEL  PLANS
-# Optional tuning vars:                   PBKDF2_ITER (<=100000)  SESSION_TTL_SECONDS  LOGIN_MAX_FAILS  LOGIN_LOCK_SECONDS
