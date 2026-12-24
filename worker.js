@@ -24210,6 +24210,32 @@ html.wolf-sub-page .head .brand{font-size:25px!important;letter-spacing:3px!impo
 var _m = null;
 var _p = null;
 var _errAt = 0;
+var _last = null;
+var _lastKvAt = 0;
+function note(where, e, env, ctx) {
+  const rec = { t: (/* @__PURE__ */ new Date()).toISOString(), where, msg: String(e && (e.message || e)).slice(0, 300), st: String(e && e.stack || "").split("\n").slice(0, 4).join(" | ") };
+  _last = rec;
+  try {
+    console.error("[MY-ERR] " + JSON.stringify(rec));
+  } catch (_) {
+  }
+  try {
+    if (env && env.KV && Date.now() - _lastKvAt > 3e4) {
+      _lastKvAt = Date.now();
+      const p = env.KV.put("my_last_err", JSON.stringify(rec), { expirationTtl: 86400 }).catch(function() {
+      });
+      if (ctx && ctx.waitUntil) ctx.waitUntil(p);
+    }
+  } catch (_) {
+  }
+}
+__name(note, "note");
+try {
+  addEventListener("unhandledrejection", function(ev) {
+    note("unhandledrejection", ev && ev.reason);
+  });
+} catch (_) {
+}
 function load() {
   if (_m) return Promise.resolve(_m);
   if (!_p) _p = import("cloudflare:sockets").then(function(s) {
@@ -24247,14 +24273,27 @@ var worker_default = {
   async fetch(req, env, ctx) {
     try {
       const path = req.url.replace(/^https?:\/\/[^\/]+/, "");
-      if (path === "/__probe") return page2("ENTRY OK v5", "<p>" + (env && env.KV ? "KV: OK" : "KV: no") + "</p>", 200);
+      if (path === "/__err") {
+        let kv = null;
+        try {
+          kv = env && env.KV ? await env.KV.get("my_last_err") : null;
+        } catch (_) {
+        }
+        return page2("\u0622\u062E\u0631\u06CC\u0646 \u062E\u0637\u0627", '<pre style="direction:ltr;white-space:pre-wrap;word-break:break-word;color:#f0d060;text-align:left">' + String(JSON.stringify(_last) + "\n" + kv).replace(/[<>&]/g, "") + "</pre>", 200);
+      }
+      if (path === "/__probe") return page2("ENTRY OK v6", "<p>" + (env && env.KV ? "KV: OK" : "KV: no") + "</p>", 200);
       if ((req.method === "GET" || req.method === "HEAD") && path === "/") {
         const { HOME_HTML: HOME_HTML2 } = await Promise.resolve().then(() => (init_home(), home_exports));
         return new Response(req.method === "HEAD" ? null : HOME_HTML2, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300", "referrer-policy": "no-referrer", "x-frame-options": "DENY" } });
       }
       const m = await load();
-      return await m.default.fetch(req, env, ctx);
+      const res = await m.default.fetch(req, env, ctx);
+      if (!(res instanceof Response)) throw new Error("core returned a non-Response value: " + typeof res);
+      if (res.webSocket || res.status === 101 || res.status === 204 || res.status === 304 || !res.body) return res;
+      const buf = await res.arrayBuffer();
+      return new Response(buf, { status: res.status, statusText: res.statusText, headers: res.headers });
     } catch (e) {
+      note("fetch", e, env, ctx);
       return fail(e, "fetch", req);
     }
   }
